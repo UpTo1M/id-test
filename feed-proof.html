@@ -2,5 +2,8 @@
 <html><head><meta charset="utf-8"><title>Feed Render Proof</title></head>
 <body>
 <h1>Feed Render Proof</h1>
-<div class="item">IDTEST-Z-004 <a href=" JaVaScRiPt:document.title='IDTEST-XSS-PROOF'" target="_blank">zlink4</a> </div><hr>
+<div id="feed"></div>
+<script>
+document.getElementById('feed').innerHTML = 'IDTEST-Z-004 <a href=" JaVaScRiPt:document.title=\'IDTEST-XSS-PROOF\'">zlink4</a> <br><a href=" JaVaScRiPt:document.title=\'IDTEST-XSS-PROOF\'" target="_blank">zlink4-blank</a>';
+</script>
 </body></html>
