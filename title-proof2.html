@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Per-User Title Proof</title></head>
+<body>
+<h1>Per-User Feed Title Proof</h1>
+<p>Raw XML (per-user feed form, title contains a real a element):</p>
+<pre id="raw"></pre>
+<p>title textContent after XML parsing:</p>
+<pre id="tc"></pre>
+<p>title innerXML (serialized children) after XML parsing:</p>
+<pre id="ix"></pre>
+<p>innerXML inserted as HTML:</p>
+<div id="asHTML" style="border:1px solid #999;padding:8px"></div>
+<p id="hrefinfo"></p>
+<script>
+var raw='<rss><channel><item><title>https://ziebughuntera-test.example.com/ : IDTEST-T <a href="&#106;avascript:document.title=\\\'IDTEST-T2\\\'">tlink</a></title></item></channel></rss>';
+document.getElementById('raw').textContent=raw;
+var doc=new DOMParser().parseFromString(raw,'text/xml');
+var t=doc.getElementsByTagName('title')[0];
+document.getElementById('tc').textContent=t.textContent;
+var ix=new XMLSerializer().serializeToString(t);
+document.getElementById('ix').textContent=ix;
+document.getElementById('asHTML').innerHTML=t.innerHTML;
+var a=document.querySelector('#asHTML a');
+document.getElementById('hrefinfo').textContent=a?('anchor href attr=['+a.getAttribute('href')+'] href property=['+a.href+'] text=['+a.textContent+']'):'no anchor';
+</script>
+</body></html>
