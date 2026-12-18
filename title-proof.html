@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Title Render Proof</title></head>
+<body>
+<h1>Title Render Proof (post2 feed title)</h1>
+<p>Raw XML title element from site feed:</p>
+<pre id="raw"></pre>
+<p>After XML parsing, title textContent:</p>
+<pre id="parsed"></pre>
+<p>Inserted as text (textContent):</p>
+<div id="asText" style="border:1px solid #999;padding:8px"></div>
+<p>Inserted as HTML (innerHTML):</p>
+<div id="asHTML" style="border:1px solid #999;padding:8px"></div>
+<p id="hrefinfo"></p>
+<script>
+var raw='<rss><channel><item><title>GVNAME101 - IDTEST-T &lt;a href="&amp;#106;avascript:document.title=\'IDTEST-T2\'"&gt;tlink&lt;/a&gt;</title></item></channel></rss>';
+document.getElementById('raw').textContent=raw;
+var doc=new DOMParser().parseFromString(raw,'text/xml');
+var t=doc.getElementsByTagName('title')[0].textContent;
+document.getElementById('parsed').textContent=t;
+document.getElementById('asText').textContent=t;
+document.getElementById('asHTML').innerHTML=t;
+var a=document.querySelector('#asHTML a');
+document.getElementById('hrefinfo').textContent=a?('innerHTML anchor href attr=['+a.getAttribute('href')+'] href property=['+a.href+'] text=['+a.textContent+']'):'no anchor created';
+</script>
+</body></html>
