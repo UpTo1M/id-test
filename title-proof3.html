@@ -2,65 +2,59 @@
 <html><head><meta charset="utf-8"><title>Title Proof 3 - before click</title></head>
 <body>
 <h1>Title Proof 3 (post3 backtick payload)</h1>
-<p>Feed: https://www.intensedebate.com/people/ziebughuntera/comments.rss - item description IDTEST-T3-001</p>
-<h2>Raw feed slice around IDTEST-T3 (exact raw XML text)</h2>
-<pre id="rawslice">loading</pre>
-<h2>XML parse result</h2>
-<pre id="parseinfo">loading</pre>
-<h2>Serialized title element (XMLSerializer)</h2>
-<pre id="raw">loading</pre>
-<h2>Title innerXML (serialized children)</h2>
-<pre id="innerxml">loading</pre>
-<h2>Title child nodes</h2>
-<pre id="children">loading</pre>
-<h2>Inserted via innerHTML (click the link)</h2>
-<div id="out"></div>
-<h2>Anchor info</h2>
-<pre id="anchorinfo">loading</pre>
+<p>Per-user feed: https://www.intensedebate.com/people/ziebughuntera/comments.rss - item description IDTEST-T3-001, link id-test3.html#IDComment1130135473</p>
+<h2>1. Per-user feed post3 title as shown in XML viewer</h2>
+<pre>&lt;title&gt;https://ziebughuntera-test.example.com/ : IDTEST-T3 &lt;a href=javascript:document.title=`IDTEST-T3P`&gt;tlink3&lt;/a&gt;&lt;/title&gt;</pre>
+<p>Note: the XML viewer displays the parsed form (&#106; decoded to j, attribute shown without quotes). Section 2 XML-parses the feed-form title with a real anchor element (attribute quoted as required for well-formed XML, &#106; retained, as in title-proof2.html). Section 3 parses the escaped-text form. Section 4 shows the unquoted form is not well-formed XML.</p>
+<h2>2. XML-parse feed-form title (real anchor element), insert innerXML via innerHTML</h2>
+<h3>Embedded raw XML parsed</h3><pre id="rawxml">loading</pre>
+<h3>Parse result</h3><pre id="parseinfo">loading</pre>
+<h3>Serialized title element</h3><pre id="raw">loading</pre>
+<h3>Title innerXML (serialized children)</h3><pre id="innerxml">loading</pre>
+<h3>Title child nodes</h3><pre id="children">loading</pre>
+<h3>Inserted via innerHTML (click tlink3)</h3><div id="out"></div>
+<h3>Anchor info</h3><pre id="anchorinfo">loading</pre>
+<h2>3. Escaped-text form: parse, insert title textContent via innerHTML</h2>
+<h3>Embedded raw XML parsed</h3><pre id="rawxml2">loading</pre>
+<h3>Title textContent</h3><pre id="text2">loading</pre>
+<h3>Title innerXML</h3><pre id="innerxml2">loading</pre>
+<h3>Inserted textContent via innerHTML</h3><div id="out2"></div>
+<h3>Anchor info 2</h3><pre id="anchorinfo2">loading</pre>
+<h2>4. Unquoted-anchor form parse attempt</h2>
+<pre id="parse4">loading</pre>
+<h2>5. Live fetch attempt (CORS check)</h2>
+<pre id="fetchinfo">loading</pre>
 <h2>Document title before click</h2>
 <pre id="titlebefore">loading</pre>
 <script>
-(async function(){
- document.getElementById('titlebefore').textContent = document.title;
- try{
-  var r = await fetch('https://www.intensedebate.com/people/ziebughuntera/comments.rss?cb=' + Date.now());
-  var txt = await r.text();
-  var idx = txt.indexOf('IDTEST-T3');
-  document.getElementById('rawslice').textContent = idx>=0 ? txt.slice(Math.max(0,idx-120), idx+320) : 'IDTEST-T3 not found in raw feed';
-  var doc = new DOMParser().parseFromString(txt,'text/xml');
-  var perr = doc.getElementsByTagName('parsererror')[0];
-  document.getElementById('parseinfo').textContent = perr ? ('PARSERERROR: ' + perr.textContent) : 'XML parsed OK, no parsererror';
-  var items = doc.getElementsByTagName('item');
-  var target=null;
-  for(var i=0;i<items.length;i++){
-    var d = items[i].getElementsByTagName('description')[0];
-    var l = items[i].getElementsByTagName('link')[0];
-    if((d && d.textContent.trim()==='IDTEST-T3-001') || (l && l.textContent.indexOf('id-test3.html')>=0)){ target=items[i]; break; }
-  }
-  if(!target){ document.getElementById('raw').textContent='post3 item not found, items='+items.length; return; }
-  var t = target.getElementsByTagName('title')[0];
-  var ser = new XMLSerializer();
-  document.getElementById('raw').textContent = ser.serializeToString(t);
-  var ix='';
-  var childInfo=[];
-  for(var j=0;j<t.childNodes.length;j++){
-    var n=t.childNodes[j];
-    ix += ser.serializeToString(n);
-    childInfo.push(j+': nodeType='+n.nodeType+' nodeName='+n.nodeName+' text='+JSON.stringify(n.textContent));
-  }
-  document.getElementById('innerxml').textContent = ix;
-  document.getElementById('children').textContent = childInfo.join('\n');
-  var out=document.getElementById('out');
-  out.innerHTML = ix;
-  var a=out.querySelector('a');
-  if(a){
-    document.getElementById('anchorinfo').textContent = 'anchor found\ntext='+a.textContent+'\ngetAttribute(href)='+a.getAttribute('href')+'\na.href='+a.href+'\nouterHTML='+a.outerHTML;
-  } else {
-    document.getElementById('anchorinfo').textContent = 'no anchor element after innerHTML insertion; out.innerHTML='+out.innerHTML;
-  }
- }catch(e){
-  document.getElementById('parseinfo').textContent='ERROR: '+(e && e.message ? e.message : e);
- }
-})();
+function innerXMLOf(el){ var s=new XMLSerializer(); var x=''; for(var i=0;i<el.childNodes.length;i++){ x+=s.serializeToString(el.childNodes[i]); } return x; }
+function childInfo(el){ var a=[]; for(var i=0;i<el.childNodes.length;i++){ var n=el.childNodes[i]; a.push(i+': nodeType='+n.nodeType+' nodeName='+n.nodeName+' text='+JSON.stringify(n.textContent)); } return a.join('\n'); }
+function anchorInfo(div){ var a=div.querySelector('a'); if(!a){ return 'no anchor element; innerHTML='+div.innerHTML; } return 'anchor found\ntext='+a.textContent+'\ngetAttribute(href)='+a.getAttribute('href')+'\na.href='+a.href+'\nouterHTML='+a.outerHTML; }
+document.getElementById('titlebefore').textContent=document.title;
+var rawXml='<rss><channel><item><title>https://ziebughuntera-test.example.com/ : IDTEST-T3 <a href="&#106;avascript:document.title=`IDTEST-T3P`">tlink3</a></title><link>https://upto1m.github.io/id-test/id-test3.html#IDComment1130135473</link><description>IDTEST-T3-001</description></item></channel></rss>';
+document.getElementById('rawxml').textContent=rawXml;
+var doc=new DOMParser().parseFromString(rawXml,'text/xml');
+var perr=doc.getElementsByTagName('parsererror')[0];
+document.getElementById('parseinfo').textContent=perr?('PARSERERROR: '+perr.textContent):'XML parsed OK, no parsererror';
+var t=doc.getElementsByTagName('title')[0];
+document.getElementById('raw').textContent=new XMLSerializer().serializeToString(t);
+var ix=innerXMLOf(t);
+document.getElementById('innerxml').textContent=ix;
+document.getElementById('children').textContent=childInfo(t);
+var out=document.getElementById('out'); out.innerHTML=ix;
+document.getElementById('anchorinfo').textContent=anchorInfo(out);
+var rawXml2='<rss><channel><item><title>https://ziebughuntera-test.example.com/ : IDTEST-T3 &lt;a href=javascript:document.title=`IDTEST-T3P`&gt;tlink3&lt;/a&gt;</title><description>IDTEST-T3-001</description></item></channel></rss>';
+document.getElementById('rawxml2').textContent=rawXml2;
+var doc2=new DOMParser().parseFromString(rawXml2,'text/xml');
+var t2=doc2.getElementsByTagName('title')[0];
+document.getElementById('text2').textContent=t2.textContent;
+document.getElementById('innerxml2').textContent=innerXMLOf(t2);
+var out2=document.getElementById('out2'); out2.innerHTML=t2.textContent;
+document.getElementById('anchorinfo2').textContent=anchorInfo(out2);
+var rawXml3='<rss><channel><item><title>https://ziebughuntera-test.example.com/ : IDTEST-T3 <a href=&#106;avascript:document.title=`IDTEST-T3P`>tlink3</a></title></item></channel></rss>';
+var doc3=new DOMParser().parseFromString(rawXml3,'text/xml');
+var perr3=doc3.getElementsByTagName('parsererror')[0];
+document.getElementById('parse4').textContent='raw: '+rawXml3+'\n'+(perr3?('PARSERERROR: '+perr3.textContent):'XML parsed OK');
+fetch('https://www.intensedebate.com/people/ziebughuntera/comments.rss').then(function(r){ return r.text(); }).then(function(txt){ document.getElementById('fetchinfo').textContent='fetch OK, length='+txt.length; }).catch(function(e){ document.getElementById('fetchinfo').textContent='fetch failed (expected CORS from github.io): '+(e&&e.message?e.message:e); });
 </script>
 </body></html>
